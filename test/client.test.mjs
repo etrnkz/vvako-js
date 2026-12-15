@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { VvakoClient, VvakoError } from '../src/index.js';
+
+test('VvakoClient sends X-API-Key, Idempotency-Key, and polls Play Integrity', async () => {
+  const calls = [];
+  let pollCount = 0;
+  const mockFetch = async (url, init) => {
+    calls.push({ url, init });
+    if (url.endsWith('/integrity/getToken')) {
+      return new Response(JSON.stringify({ id: 'tsk_123', status: 'success' }), { status: 200 });
+    }
+    if (url.includes('/integrity/getStatus?id=tsk_123')) {
+      pollCount++;
+      const payload = pollCount < 2
+        ? { id: 'tsk_123', status: 'processing' }
+        : { id: 'tsk_123', status: 'done', token: 'integrity_jwt_token' };
+      return new Response(JSON.stringify(payload), { status: 200 });
+    }
+    return new Response(JSON.stringify({ status: 'error', id: 'NOT_FOUND', message: 'Not found' }), { status: 404 });
+  };
+
+  const client = new VvakoClient({ apiKey: 'vvako_test_key', fetchImpl: mockFetch });
+  const res = await client.solveIntegrity(
+    { appName: 'org.telegram.messenger', nonce: 'dGVzdA==', appVersionCode: 50000, type: 'std' },
+    { idempotencyKey: 'idem-1', pollIntervalMs: 5, timeoutMs: 2000 }
+  );
+
+  assert.equal(res.token, 'integrity_jwt_token');
+  assert.equal(calls[0].init.headers['X-API-Key'], 'vvako_test_key');
+  assert.equal(calls[0].init.headers['Idempotency-Key'], 'idem-1');
+  assert.equal(pollCount, 2);
+});
+
+test('VvakoClient supports JSON v2 createTask and throws VvakoError on API error', async () => {
+  const mockFetch = async (url, init) => {
+    if (url.endsWith('/createTask')) {
+      const body = JSON.parse(init.body);
+      assert.equal(body.clientKey, 'vvako_test_key');
+      return new Response(JSON.stringify({ errorId: 0, taskId: 'tsk_v2' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ errorId: 1, errorCode: 'ERROR_ZERO_BALANCE', errorDescription: 'Low balance' }), { status: 402 });
+  };
+
+  const client = new VvakoClient({ apiKey: 'vvako_test_key', fetchImpl: mockFetch });
+  const created = await client.createTask({ type: 'TurnstileTaskProxyless', websiteURL: 'https://example.com', websiteKey: '0x4' });
+  assert.equal(created.taskId, 'tsk_v2');
+
+  await assert.rejects(
+    () => client.getBalanceV2(),
+    (err) => err instanceof VvakoError && err.code === 'ERROR_ZERO_BALANCE'
+  );
+});

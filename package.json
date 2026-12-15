@@ -1,0 +1,36 @@
+{
+  "name": "vvako",
+  "version": "1.0.0",
+  "description": "Official JavaScript & TypeScript SDK for Vvako (Google Play Integrity, Android Key Attestation RKP/Legacy, Push Tokens, Turnstile & Mobile reCAPTCHA).",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "vvako",
+    "play-integrity",
+    "key-attestation",
+    "rkp",
+    "turnstile",
+    "recaptcha",
+    "push-token",
+    "captcha"
+  ],
+  "license": "MIT",
+  "homepage": "https://vvako.com/docs",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
