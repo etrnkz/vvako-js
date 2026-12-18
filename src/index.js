@@ -131,6 +131,9 @@ export class VvakoClient {
   getPushStatus(id) {
     return this._request('GET', '/push/getStatus', { query: { id } });
   }
+  getPushPushes(id) {
+    return this._request('GET', '/push/getPushes', { query: { id } });
+  }
   setPushStatus(params) {
     return this._request('POST', '/push/setStatus', { body: params });
   }
@@ -139,6 +142,38 @@ export class VvakoClient {
   }
   getPushVoipStatus(id) {
     return this._request('GET', '/pushVoip/getStatus', { query: { id } });
+  }
+
+  // --- Temporary Email Verification ---
+  getEmailStock(appName, type = 'icloud') {
+    return this._request('GET', '/email/getStock', { query: { appName, type } });
+  }
+  getEmailPrice(appName, type = 'icloud') {
+    return this._request('GET', '/email/getPrice', { query: { appName, type } });
+  }
+  createEmailTask(params, { idempotencyKey = '' } = {}) {
+    return this._request('POST', '/email/getEmail', { body: params, idempotencyKey });
+  }
+  getEmailStatus(id) {
+    return this._request('GET', '/email/getStatus', { query: { id } });
+  }
+
+  // --- Registrar Sessions & App Catalog (whatsapp | snapchat) ---
+  registrarStart(provider, { registrarSessionId, appName, appVersionCode }) {
+    return this._request('GET', `/${encodeURIComponent(provider)}/registrar/start`, {
+      query: { registrarSessionId, appName, appVersionCode },
+    });
+  }
+  registrarGetBinding(provider, registrarSessionId) {
+    return this._request('GET', `/${encodeURIComponent(provider)}/registrar/getBinding`, {
+      query: { registrarSessionId },
+    });
+  }
+  getAppParams(provider, app = '') {
+    return this._request('GET', `/${encodeURIComponent(provider)}/appParams`, { query: { app } });
+  }
+  getSupportedApps() {
+    return this._request('GET', '/api/catalog/apps', { skipKeyHeader: true });
   }
 
   // --- Cloudflare Turnstile & Mobile reCAPTCHA ---

@@ -62,10 +62,21 @@ export class VvakoClient {
 
   createPushTask(params: Record<string, any>, opts?: TaskOptions): Promise<Record<string, any>>;
   getPushStatus(id: string): Promise<Record<string, any>>;
+  getPushPushes(id: string): Promise<Record<string, any>>;
   setPushStatus(params: { id: string; number?: string; status: 'NOSMS' | 'FLOOD' | 'BANNED' | '2FA' }): Promise<Record<string, any>>;
 
   createPushVoipTask(params: Record<string, any>, opts?: TaskOptions): Promise<Record<string, any>>;
   getPushVoipStatus(id: string): Promise<Record<string, any>>;
+
+  getEmailStock(appName: string, type?: string): Promise<Record<string, any>>;
+  getEmailPrice(appName: string, type?: string): Promise<{ status: string; service: string; type: string; appName: string; price: number; currency: string }>;
+  createEmailTask(params: { appName: string; appDevice: 'Android' | 'iOS'; phone: string; type?: string; ref?: string; webHook?: string }, opts?: TaskOptions): Promise<Record<string, any>>;
+  getEmailStatus(id: string): Promise<Record<string, any>>;
+
+  registrarStart(provider: 'whatsapp' | 'snapchat' | string, params: { registrarSessionId: string; appName: string; appVersionCode: number | string }): Promise<Record<string, any>>;
+  registrarGetBinding(provider: 'whatsapp' | 'snapchat' | string, registrarSessionId: string): Promise<Record<string, any>>;
+  getAppParams(provider: 'whatsapp' | 'snapchat' | string, app?: string): Promise<Record<string, any>>;
+  getSupportedApps(): Promise<{ status: string; apps: Array<{ code: string; name: string; package_name: string; version_code: number; version_name: string; services: string[] }> }>;
 
   createTurnstileTask(params: TurnstileParams, opts?: TaskOptions): Promise<Record<string, any>>;
   getTurnstileStatus(id: string): Promise<Record<string, any>>;

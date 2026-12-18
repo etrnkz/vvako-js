@@ -51,3 +51,21 @@ test('VvakoClient supports JSON v2 createTask and throws VvakoError on API error
     (err) => err instanceof VvakoError && err.code === 'ERROR_ZERO_BALANCE'
   );
 });
+
+test('VvakoClient supports getPushPushes, getEmailPrice, registrarStart, and getSupportedApps', async () => {
+  const seen = [];
+  const mockFetch = async (url) => {
+    seen.push(url);
+    return new Response(JSON.stringify({ status: 'success', ok: true }), { status: 200 });
+  };
+  const client = new VvakoClient({ apiKey: 'vvako_test_key', fetchImpl: mockFetch });
+  await client.getPushPushes('tsk_p1');
+  await client.getEmailPrice('tg', 'icloud');
+  await client.registrarStart('whatsapp', { registrarSessionId: 'sess_1', appName: 'wa', appVersionCode: 264909300 });
+  await client.getSupportedApps();
+
+  assert.ok(seen[0].includes('/push/getPushes?id=tsk_p1'));
+  assert.ok(seen[1].includes('/email/getPrice?appName=tg&type=icloud'));
+  assert.ok(seen[2].includes('/whatsapp/registrar/start?'));
+  assert.ok(seen[3].endsWith('/api/catalog/apps'));
+});
