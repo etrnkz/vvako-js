@@ -20,9 +20,22 @@ export interface TaskOptions {
 
 export interface IntegrityParams {
   appName: string;
-  nonce: string;
+  nonce?: string;
+  requestHash?: string;
   appVersionCode: number;
   appDevice?: string;
+  type?: 'classic' | 'std' | 'standard' | 'express';
+  androidSdk?: number;
+  ref?: string;
+  webHook?: string;
+}
+
+export interface ProviderIntegrityParams {
+  registrarSessionId: string;
+  appName: 'wa' | 'snapchat' | string;
+  appVersionCode: number;
+  nonce?: string;
+  requestHash?: string;
   type?: 'classic' | 'std' | 'standard' | 'express';
   ref?: string;
   webHook?: string;
@@ -76,6 +89,9 @@ export class VvakoClient {
   registrarStart(provider: 'whatsapp' | 'snapchat' | string, params: { registrarSessionId: string; appName: string; appVersionCode: number | string }): Promise<Record<string, any>>;
   registrarGetBinding(provider: 'whatsapp' | 'snapchat' | string, registrarSessionId: string): Promise<Record<string, any>>;
   getAppParams(provider: 'whatsapp' | 'snapchat' | string, app?: string): Promise<Record<string, any>>;
+  createProviderIntegrityTask(provider: 'whatsapp' | 'snapchat' | string, params: ProviderIntegrityParams, opts?: TaskOptions): Promise<Record<string, any>>;
+  getProviderIntegrityStatus(provider: 'whatsapp' | 'snapchat' | string, id: string, registrarSessionId: string): Promise<Record<string, any>>;
+  solveProviderIntegrity(provider: 'whatsapp' | 'snapchat' | string, params: ProviderIntegrityParams, opts?: TaskOptions): Promise<Record<string, any>>;
   getSupportedApps(): Promise<{ status: string; apps: Array<{ code: string; name: string; package_name: string; version_code: number; version_name: string; services: string[] }> }>;
 
   createTurnstileTask(params: TurnstileParams, opts?: TaskOptions): Promise<Record<string, any>>;

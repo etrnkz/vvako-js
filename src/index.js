@@ -172,6 +172,24 @@ export class VvakoClient {
   getAppParams(provider, app = '') {
     return this._request('GET', `/${encodeURIComponent(provider)}/appParams`, { query: { app } });
   }
+  createProviderIntegrityTask(provider, params, { idempotencyKey = '' } = {}) {
+    return this._request('POST', `/${encodeURIComponent(provider)}/integrity/getToken`, {
+      body: params,
+      idempotencyKey,
+    });
+  }
+  getProviderIntegrityStatus(provider, id, registrarSessionId) {
+    return this._request('GET', `/${encodeURIComponent(provider)}/integrity/getStatus`, {
+      query: { id, registrarSessionId },
+    });
+  }
+  async solveProviderIntegrity(provider, params, opts = {}) {
+    const created = await this.createProviderIntegrityTask(provider, params, opts);
+    return this.waitForTask(
+      () => this.getProviderIntegrityStatus(provider, created.id, params.registrarSessionId),
+      opts
+    );
+  }
   getSupportedApps() {
     return this._request('GET', '/api/catalog/apps', { skipKeyHeader: true });
   }
